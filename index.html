@@ -77,8 +77,12 @@ h1{font-size:clamp(42px,6.2vw,80px);line-height:1.04;font-weight:600;margin:18px
 /* learn points (in yellow band) */
 .learn{max-width:1040px;margin:36px auto 0;position:relative}
 .learn h3{font-size:clamp(20px,2.4vw,26px);font-weight:600;margin-bottom:14px}
-.learn ol{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.learn li:last-child{grid-column:1 / -1}
+.learn ol{list-style:none;display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:761px){
+  .learn li{align-items:center;padding:14px 20px}
+  .learn li>span:last-child{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap}
+  .learn p{margin-top:0}
+}
 .learn .nw{white-space:nowrap}
 .learn li{display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.6);border-radius:18px;padding:16px 18px;box-shadow:0 14px 30px -22px rgba(16,25,59,.55)}
 .learn .no{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--navy);color:var(--yellow);font-weight:700;font-size:16px}
@@ -179,7 +183,17 @@ input:focus,textarea:focus{border-color:var(--navy);background:#fff;box-shadow:0
 .pay-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .pay-head small{display:block;font-size:13px;color:var(--muted)}
 .pay-head b{display:block;font-size:30px;font-weight:700;line-height:1.1;color:var(--navy)}
-.pay-tag{font-size:12px;background:var(--navy);color:var(--yellow);border-radius:99px;padding:5px 12px;font-weight:500}
+.slip{margin:16px 0 0}
+.slip .lbl{font-weight:600;font-size:15px;margin-bottom:8px}
+.field>label.slip-drop,.slip-drop{display:flex;margin-bottom:0;font-weight:400;align-items:center;gap:14px;border:2px dashed #e0c46a;background:#fff;border-radius:14px;padding:14px 16px;cursor:pointer;transition:border-color .15s,background .15s}
+.slip-drop:hover{border-color:var(--navy);background:var(--yellow-soft)}
+.slip-drop input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.slip-ico{flex:none;width:44px;height:44px;border-radius:12px;background:var(--navy);color:var(--yellow);display:grid;place-items:center;font-size:22px;line-height:1;overflow:hidden}
+.slip-ico img{width:100%;height:100%;object-fit:cover}
+.slip-txt b{display:block;font-size:15px;font-weight:600;word-break:break-all}
+.slip-txt small{display:block;font-size:12.5px;color:var(--muted)}
+.slip.has .slip-drop{border-style:solid;border-color:#3a9b5c}
+.invalid .slip-drop{border-color:var(--err)}
 .pay-give{margin:12px 0;font-size:14px;background:#fff;border-radius:12px;padding:10px 12px;border:1px dashed #e6c766}
 .pay-bank{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:15px}
 .pay-bank dt{color:var(--muted)}
@@ -432,19 +446,22 @@ footer img{height:22px;vertical-align:middle;margin-right:6px}
 
         <div class="pay" id="payBox" hidden>
           <div class="pay-head">
-            <div><small>ค่าลงทะเบียน</small><b>2,990 บาท</b></div>
-            <span class="pay-tag">สำหรับเจ้าของธุรกิจ พนักงานบริษัท และบุคคลทั่วไป</span>
+            <div><small>ค่าคอร์สเรียน</small><b>2,990 บาท</b></div>
           </div>
-          <p class="pay-give">รายได้ 10% จากค่าลงทะเบียนจะนำไปบริจาคให้ <b>มูลนิธิรามาธิบดี</b></p>
+          <p class="pay-give">รายได้ 10% จากค่าคอร์สเรียนจะนำไปบริจาคให้ <b>มูลนิธิรามาธิบดี</b></p>
           <dl class="pay-bank">
             <dt>ธนาคาร</dt><dd>กสิกรไทย</dd>
             <dt>เลขบัญชี</dt><dd><span id="accNo">018-8-18193-7</span> <button type="button" class="copy" id="copyAcc">คัดลอก</button></dd>
             <dt>ชื่อบัญชี</dt><dd>ชวนเฉลิม กวีวัจน์</dd>
           </dl>
-          <div class="field" data-req="checkbox1" data-name="fee_ack" style="margin:14px 0 0">
-            <label class="check"><input type="checkbox" name="fee_ack" value="รับทราบ"><span></span>
-              <p>รับทราบค่าลงทะเบียน 2,990 บาท และจะโอนตามบัญชีข้างต้น<span class="req">*</span></p></label>
-            <div class="err">กรุณายืนยันว่ารับทราบค่าลงทะเบียน</div>
+          <div class="field slip" data-req="slip" id="slipField">
+            <div class="lbl">แนบสลิปการโอนเงิน<span class="req">*</span></div>
+            <label class="slip-drop">
+              <input type="file" id="slipInput" accept="image/*,application/pdf">
+              <span class="slip-ico" id="slipIco">↑</span>
+              <span class="slip-txt"><b id="slipName">เลือกไฟล์สลิป</b><small id="slipHint">รูปภาพหรือ PDF ไม่เกิน 5 MB</small></span>
+            </label>
+            <div class="err" id="slipErr">กรุณาแนบสลิปการโอนเงิน</div>
           </div>
         </div>
 
@@ -502,7 +519,7 @@ footer img{height:22px;vertical-align:middle;margin-right:6px}
         <dt>เวลา</dt><dd>13:30–16:30 น.</dd>
         <dt>สถานที่</dt><dd>Chula Startup Square, Chamchuri Square ชั้น 11<br><a href="https://maps.app.goo.gl/uZhPDPi3UajDAJnr7" target="_blank" rel="noopener" style="color:#fff;font-weight:500;font-size:13px">เปิดใน Google Maps ↗</a></dd>
       </dl>
-      <div class="paynote" id="donePay" hidden>ค่าลงทะเบียน 2,990 บาท โอนเข้าบัญชีกสิกรไทย 018-8-18193-7 ชื่อบัญชี ชวนเฉลิม กวีวัจน์ · รายได้ 10% บริจาคให้มูลนิธิรามาธิบดี</div>
+      <div class="paynote" id="donePay" hidden>ได้รับสลิปค่าคอร์สเรียน 2,990 บาทแล้ว ทีมงานจะตรวจสอบและยืนยันทางอีเมล · รายได้ 10% บริจาคให้มูลนิธิรามาธิบดี</div>
       <div class="demo" id="demoNote">โหมดทดลอง: ยังไม่ได้เชื่อมกับ Google Sheet ข้อมูลนี้จึงยังไม่ถูกส่งไปไหน</div>
     </div>
   </div>
@@ -556,7 +573,7 @@ function collect(){
     reasons: checked("reasons"), reason_other: val("reason_other"),
     expectation: val("expectation"), challenge: val("challenge"),
     full_time: checked("full_time")[0] || "", source: checked("source")[0] || "",
-    fee: isPaid() ? 2990 : 0, fee_ack: isPaid() ? (checked("fee_ack")[0] || "") : "",
+    fee: isPaid() ? 2990 : 0,
     pdpa: checked("pdpa")[0] || "", website: val("website"), photo: checked("photo")[0] || "ไม่ยินยอม"
   };
 }
@@ -571,6 +588,7 @@ function validate(stepEl){
     if (type === "email") ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(input.value.trim());
     if (type === "phone") ok = /^\d{9,10}$/.test(input.value.replace(/[\s-]/g, ""));
     if (["radio", "check", "checkbox1"].includes(type)) ok = checked(f.dataset.name).length > 0;
+    if (type === "slip") ok = !!slip;
     if (type === "check" && ok && checked("reasons").includes("อื่น ๆ") && !val("reason_other")) ok = false;
     f.classList.toggle("invalid", !ok);
     if (!ok && !firstBad) firstBad = f;
@@ -585,7 +603,7 @@ function validate(stepEl){
 form.addEventListener("input", e => { const f = e.target.closest(".field.invalid"); if (f) f.classList.remove("invalid"); save(); });
 form.addEventListener("change", e => { const f = e.target.closest(".field.invalid"); if (f) f.classList.remove("invalid"); save(); });
 
-/* ประเภทผู้สมัคร → ค่าลงทะเบียน + ป้ายช่องตำแหน่ง/องค์กร */
+/* ประเภทผู้สมัคร → ค่าคอร์สเรียน + ป้ายช่องตำแหน่ง/องค์กร */
 const PAID = ["เจ้าของธุรกิจ", "พนักงานบริษัท", "บุคคลทั่วไป"];
 const isPaid = () => PAID.includes(checked("ptype")[0] || "");
 const payBox = document.getElementById("payBox");
@@ -596,9 +614,48 @@ function syncType(){
   form.elements.position.placeholder = stu ? "เช่น ปี 3 / ป.โท MBA" : "เช่น ผู้จัดการฝ่ายการตลาด";
   form.elements.company.placeholder = stu ? "เช่น คณะวิศวกรรมศาสตร์" : staff ? "เช่น สำนักงานการทะเบียน" : "เช่น บริษัท ABC จำกัด";
   payBox.hidden = !isPaid();
-  if (payBox.hidden) payBox.querySelector(".field").classList.remove("invalid");
+  if (payBox.hidden) slipField.classList.remove("invalid");
 }
 form.querySelectorAll('[name="ptype"]').forEach(r => r.addEventListener("change", syncType));
+/* สลิปโอนเงิน: รูปใหญ่ย่อให้เล็กลงก่อนส่ง, PDF ไม่เกิน 5 MB */
+let slip = null;
+const slipInput = document.getElementById("slipInput"), slipField = document.getElementById("slipField");
+const slipIco = document.getElementById("slipIco"), slipNameEl = document.getElementById("slipName"), slipHint = document.getElementById("slipHint"), slipErr = document.getElementById("slipErr");
+const MAX_SLIP = 5 * 1024 * 1024;
+const readURL = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
+async function shrink(f){
+  const url = await readURL(f);
+  if (f.size < 900 * 1024 && /^image\/(jpeg|png)$/.test(f.type)) return {type: f.type, url};
+  const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+  const s = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+  return {type: "image/jpeg", url: c.toDataURL("image/jpeg", .85)};
+}
+function slipFail(msg){
+  slip = null; slipInput.value = ""; slipField.classList.remove("has");
+  slipIco.textContent = "↑"; slipNameEl.textContent = "เลือกไฟล์สลิป"; slipHint.textContent = "รูปภาพหรือ PDF ไม่เกิน 5 MB";
+  slipErr.textContent = msg; slipField.classList.add("invalid");
+}
+slipInput.addEventListener("change", async () => {
+  const f = slipInput.files[0]; if (!f) return;
+  const isPdf = f.type === "application/pdf", isImg = /^image\//.test(f.type);
+  if (!isPdf && !isImg) return slipFail("รองรับเฉพาะไฟล์รูปภาพหรือ PDF");
+  slipNameEl.textContent = "กำลังเตรียมไฟล์…";
+  try {
+    let type = f.type, url;
+    if (isPdf){ if (f.size > MAX_SLIP) return slipFail("ไฟล์ใหญ่เกิน 5 MB กรุณาเลือกไฟล์ใหม่"); url = await readURL(f); }
+    else ({type, url} = await shrink(f));
+    const data = url.slice(url.indexOf(",") + 1);
+    if (data.length * .75 > MAX_SLIP) return slipFail("ไฟล์ใหญ่เกิน 5 MB กรุณาเลือกไฟล์ใหม่");
+    slip = {name: f.name.slice(0, 120), type, data};
+    slipField.classList.remove("invalid"); slipField.classList.add("has"); slipErr.textContent = "กรุณาแนบสลิปการโอนเงิน";
+    slipIco.innerHTML = isPdf ? "PDF" : ""; if (!isPdf){ const im = new Image(); im.src = url; im.alt = ""; slipIco.appendChild(im); }
+    if (isPdf) slipIco.style.fontSize = "13px";
+    slipNameEl.textContent = f.name; slipHint.textContent = "แนบแล้ว · แตะเพื่อเปลี่ยนไฟล์";
+  } catch(e){ slipFail("เปิดไฟล์นี้ไม่ได้ ลองถ่ายภาพหน้าจอสลิปแล้วแนบใหม่"); }
+});
+
 const copyBtn = document.getElementById("copyAcc");
 copyBtn.addEventListener("click", async () => {
   try { await navigator.clipboard.writeText("0188181937"); copyBtn.textContent = "คัดลอกแล้ว"; copyBtn.classList.add("ok"); }
@@ -646,6 +703,7 @@ nextBtn.addEventListener("click", () => {
 async function submit(){
   const data = collect();
   data.submitted_at = new Date().toISOString();
+  if (data.fee && slip){ data.slip_name = slip.name; data.slip_type = slip.type; data.slip_data = slip.data; }
   nextBtn.disabled = true; nextBtn.textContent = "กำลังส่ง…";
   try {
     if (CONFIG.SCRIPT_URL){
