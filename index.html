@@ -132,6 +132,8 @@ main{padding:0 16px 60px;position:relative;z-index:2}
 .req{color:var(--err);margin-left:2px}
 .opt{font-size:12px;color:var(--muted);font-weight:300;margin-left:6px}
 .hint{font-size:12.5px;color:var(--muted);font-weight:300;margin-top:6px}
+.hint.good{color:#2f8a50;font-weight:500}
+.hint.bad{color:var(--err)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
 input[type=text],input[type=email],input[type=tel],textarea{width:100%;border:1.5px solid var(--line);background:#fdfcfa;
   border-radius:12px;padding:12px 14px;font-size:15.5px;transition:border .15s,box-shadow .15s;outline:none}
@@ -195,6 +197,15 @@ input:focus,textarea:focus{border-color:var(--navy);background:#fff;box-shadow:0
 .slip.has .slip-drop{border-style:solid;border-color:#3a9b5c}
 .invalid .slip-drop{border-color:var(--err)}
 .pay-give{margin:12px 0;font-size:14px;background:#fff;border-radius:12px;padding:10px 12px;border:1px dashed #e6c766}
+.ref{margin-top:14px}
+.ref label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.ref label span{font-weight:300;color:var(--muted);font-size:13px}
+.ref-row{display:flex;gap:8px}
+.ref-row input{flex:1;min-width:0}
+.ref-btn{flex:none;border:0;border-radius:12px;background:var(--navy);color:var(--yellow);font:inherit;font-weight:600;font-size:15px;padding:0 18px;cursor:pointer;min-height:48px}
+.ref-btn:disabled{opacity:.6;cursor:default}
+.pay.waived{border-color:#3a9b5c;background:#f2fbf4}
+.pay.waived #feeAmt s{color:var(--muted);font-weight:400;font-size:20px;margin-right:8px}
 .pay-bank{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:15px}
 .pay-bank dt{color:var(--muted)}
 .pay-bank dd{font-weight:600}
@@ -446,9 +457,18 @@ footer img{height:22px;vertical-align:middle;margin-right:6px}
 
         <div class="pay" id="payBox" hidden>
           <div class="pay-head">
-            <div><small>ค่าคอร์สเรียน</small><b>2,990 บาท</b></div>
+            <div><small>ค่าคอร์สเรียน</small><b id="feeAmt">2,990 บาท</b></div>
+          </div>
+          <div class="ref" id="refBox">
+            <label for="promo_code">Referral Code <span>(ถ้ามี)</span></label>
+            <div class="ref-row">
+              <input type="text" id="promo_code" name="promo_code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="กรอก Referral Code">
+              <button type="button" class="ref-btn" id="refBtn">ตรวจสอบ</button>
+            </div>
+            <div class="hint" id="codeMsg">ไม่มีโค้ด ข้ามไปโอนตามบัญชีด้านล่างได้เลย</div>
           </div>
           <p class="pay-give">รายได้ 10% จากค่าคอร์สเรียนจะนำไปบริจาคให้ <b>มูลนิธิรามาธิบดี</b></p>
+          <div id="payDue">
           <dl class="pay-bank">
             <dt>ธนาคาร</dt><dd>กสิกรไทย</dd>
             <dt>เลขบัญชี</dt><dd><span id="accNo">018-8-18193-7</span> <button type="button" class="copy" id="copyAcc">คัดลอก</button></dd>
@@ -462,6 +482,7 @@ footer img{height:22px;vertical-align:middle;margin-right:6px}
               <span class="slip-txt"><b id="slipName">เลือกไฟล์สลิป</b><small id="slipHint">รูปภาพหรือ PDF ไม่เกิน 5 MB</small></span>
             </label>
             <div class="err" id="slipErr">กรุณาแนบสลิปการโอนเงิน</div>
+          </div>
           </div>
         </div>
 
@@ -512,7 +533,7 @@ footer img{height:22px;vertical-align:middle;margin-right:6px}
         <path class="draw" d="M20 150 C90 150 110 140 140 110 S200 30 260 22 S330 18 360 18" fill="none" stroke="url(#goldD)" stroke-width="6" stroke-linecap="round" filter="url(#glowD)"/>
         <g class="fade" style="animation-delay:1.4s"><circle cx="360" cy="18" r="12" fill="#10193b"/><path d="M354 18l4 4 8-8" stroke="#fac026" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
       </svg>
-      <h2>สมัครเรียบร้อย! <span id="doneName"></span></h2>
+      <h2 id="doneTitle">สมัครเรียบร้อย! <span id="doneName"></span></h2>
       <p>คุณได้ก้าวแรกบน New S-Curve แล้ว ทีมงานจะส่งรายละเอียดการเตรียมตัวไปทางอีเมลก่อนวันคลาส</p>
       <dl class="ticket">
         <dt>คลาส</dt><dd>Design Thinking for the New S Curve</dd>
@@ -574,7 +595,7 @@ function collect(){
     reasons: checked("reasons"), reason_other: val("reason_other"),
     expectation: val("expectation"), challenge: val("challenge"),
     full_time: checked("full_time")[0] || "", source: checked("source")[0] || "",
-    fee: isPaid() ? 2990 : 0,
+    fee: isPaid() ? 2990 : 0, promo_code: isPaidType() && codeOK ? val("promo_code").trim() : "",
     pdpa: checked("pdpa")[0] || "", website: val("website"), photo: checked("photo")[0] || "ไม่ยินยอม"
   };
 }
@@ -606,7 +627,35 @@ form.addEventListener("change", e => { const f = e.target.closest(".field.invali
 
 /* ประเภทผู้สมัคร → ค่าคอร์สเรียน + ป้ายช่องตำแหน่ง/องค์กร */
 const PAID = ["เจ้าของธุรกิจ", "พนักงานบริษัท", "บุคคลทั่วไป"];
-const isPaid = () => PAID.includes(checked("ptype")[0] || "");
+const isPaidType = () => PAID.includes(checked("ptype")[0] || "");
+/* โค้ดพิเศษ: เก็บไว้เป็นค่า hash ไม่ใช่ตัวโค้ดจริง ระบบหลังบ้านตรวจซ้ำอีกชั้น */
+const CODE_HASHES = ["974ddc930e01e4bab391205cda816683679d9738fdc11f13fc0c06f548aa5c0f"];
+let codeOK = false;
+const codeMsg = document.getElementById("codeMsg"), refBtn = document.getElementById("refBtn");
+async function sha256(s){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+function setCodeState(ok, msg, cls){
+  codeOK = ok;
+  codeMsg.className = "hint" + (cls ? " " + cls : "");
+  codeMsg.textContent = msg;
+  const waived = isPaidType() && ok;
+  payBox.classList.toggle("waived", waived);
+  document.getElementById("feeAmt").innerHTML = waived ? "<s>2,990</s>0 บาท" : "2,990 บาท";
+  document.getElementById("payDue").hidden = waived;
+  if (waived) slipField.classList.remove("invalid");
+}
+async function checkCode(){
+  const raw = val("promo_code").trim();
+  if (!raw) return setCodeState(false, "กรุณากรอก Referral Code ก่อนกดตรวจสอบ", "bad");
+  refBtn.disabled = true;
+  let ok = false;
+  try { ok = CODE_HASHES.includes(await sha256(raw.toLowerCase())); } catch(e) { ok = false; }
+  refBtn.disabled = false;
+  setCodeState(ok, ok ? "✓ Referral Code ถูกต้อง ไม่มีค่าคอร์สเรียน ไม่ต้องโอนและไม่ต้องแนบสลิป" : "Referral Code ไม่ถูกต้อง ลองตรวจสอบอีกครั้ง หรือโอนตามบัญชีด้านล่าง", ok ? "good" : "bad");
+}
+const isPaid = () => isPaidType() && !codeOK;
 const payBox = document.getElementById("payBox");
 function syncType(){
   const t = checked("ptype")[0] || "", stu = t === "นิสิตจุฬาฯ", staff = t === "บุคลากรจุฬาฯ";
@@ -614,10 +663,13 @@ function syncType(){
   document.getElementById("compLabel").firstChild.textContent = stu ? "คณะ" : staff ? "คณะ / หน่วยงาน" : "องค์กร / ชื่อบริษัท";
   form.elements.position.placeholder = stu ? "เช่น ปี 3 / ป.โท MBA" : "เช่น ผู้จัดการฝ่ายการตลาด";
   form.elements.company.placeholder = stu ? "เช่น คณะวิศวกรรมศาสตร์" : staff ? "เช่น สำนักงานการทะเบียน" : "เช่น บริษัท ABC จำกัด";
-  payBox.hidden = !isPaid();
+  payBox.hidden = !isPaidType();
   if (payBox.hidden) slipField.classList.remove("invalid");
 }
 form.querySelectorAll('[name="ptype"]').forEach(r => r.addEventListener("change", syncType));
+refBtn.addEventListener("click", checkCode);
+form.elements.promo_code.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); checkCode(); } });
+form.elements.promo_code.addEventListener("input", () => { if (codeOK || codeMsg.classList.contains("bad")) setCodeState(false, "ไม่มีโค้ด ข้ามไปโอนตามบัญชีด้านล่างได้เลย", ""); });
 /* สลิปโอนเงิน: รูปใหญ่ย่อให้เล็กลงก่อนส่ง, PDF ไม่เกิน 5 MB */
 let slip = null;
 const slipInput = document.getElementById("slipInput"), slipField = document.getElementById("slipField");
@@ -716,6 +768,7 @@ async function submit(){
     try { localStorage.removeItem(CONFIG.STORAGE_KEY); } catch(e){}
     form.style.display = "none"; document.getElementById("progressBox").style.display = "none";
     document.getElementById("doneName").textContent = data.fullname.split(" ")[0];
+    if (isPaidType() && codeOK) document.getElementById("doneTitle").textContent = "ขอขอบคุณ แล้วพบกัน!";
     document.getElementById("donePay").hidden = !data.fee;
     document.getElementById("done").classList.add("show");
     document.getElementById("card").scrollIntoView({behavior: "smooth", block: "start"});
